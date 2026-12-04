@@ -49,5 +49,3 @@ Abra `http://localhost:5173` no navegador.
 ### Conta de teste
 - E-mail: `admin@teste.com`
 - Senha: `123456`
-
-Na tela de login também dá para clicar na etiqueta amarela para preencher os dados.
