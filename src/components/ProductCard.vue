@@ -1,74 +1,125 @@
-<template>
-  <div class="card">
-    <img :src="imagem" :alt="nome" />
-    <div class="card-info">
-      <h3>{{ nome }}</h3>
-      <p class="preco">R$ {{ preco.toFixed(2) }}</p>
-      <button @click="$emit('adicionar')">Adicionar ao Carrinho</button>
-    </div>
-  </div>
-</template>
+<script setup>
+import { computed, ref } from 'vue'
 
-<script>
-export default {
-  name: 'ProductCard',
-  props: {
-    nome: String,
-    preco: Number,
-    imagem: String
-  },
-  emits: ['adicionar']
+const props = defineProps({
+  nome: { type: String, required: true },
+  preco: { type: Number, required: true },
+  imagem: { type: String, required: true }
+})
+
+const emit = defineEmits(['adicionar'])
+
+const precoFormatado = computed(() =>
+  props.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+)
+
+// Feedback rápido quando o produto entra na sacola
+const adicionado = ref(false)
+let timer
+
+function adicionar() {
+  emit('adicionar')
+  adicionado.value = true
+  clearTimeout(timer)
+  timer = setTimeout(() => (adicionado.value = false), 1200)
 }
 </script>
 
+<template>
+  <article class="produto">
+    <div class="foto">
+      <img :src="imagem" :alt="nome" loading="lazy" />
+      <span class="preco">{{ precoFormatado }}</span>
+    </div>
+
+    <h3>{{ nome }}</h3>
+
+    <button
+      type="button"
+      class="adicionar"
+      :class="{ ok: adicionado }"
+      @click="adicionar"
+    >
+      {{ adicionado ? 'Adicionado' : 'Adicionar à sacola' }}
+    </button>
+  </article>
+</template>
+
 <style scoped>
-.card {
-  background: #fff;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  overflow: hidden;
+.produto {
   display: flex;
   flex-direction: column;
+  gap: 12px;
 }
 
-.card img {
+.foto {
+  position: relative;
+}
+
+.foto img {
   width: 100%;
-  height: 180px;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
+  border-radius: 14px;
+  background: #d9dee6;
 }
 
-.card-info {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.card-info h3 {
-  margin: 0;
-  font-size: 1rem;
-  color: #333;
-}
-
+/* Etiqueta de preço colada no canto da foto */
 .preco {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: bold;
-  color: #2a7c3f;
+  position: absolute;
+  left: 12px;
+  bottom: -10px;
+  background: var(--etiqueta);
+  color: var(--tinta);
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  padding: 6px 12px 6px 22px;
+  border-radius: 4px 10px 10px 4px;
+  transform: rotate(-3deg);
+  box-shadow: 0 2px 0 rgba(28, 34, 51, 0.18);
 }
 
-button {
-  background: #2a7c3f;
+.preco::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--vitrine);
+}
+
+h3 {
+  margin-top: 10px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.adicionar {
+  align-self: stretch;
+  background: transparent;
+  color: var(--cobalto);
+  border: 1.5px solid var(--cobalto);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.adicionar:hover {
+  background: var(--cobalto);
   color: #fff;
-  border: none;
-  padding: 10px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: background 0.2s;
 }
 
-button:hover {
-  background: #1f5e30;
+.adicionar.ok {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: #fff;
 }
 </style>
